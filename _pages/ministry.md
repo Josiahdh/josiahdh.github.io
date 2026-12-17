@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Ministry
-permalink: /ministry
+permalink: /ministry/
 ---
 
 <!-- video banner -->

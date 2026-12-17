@@ -1,3 +1,15 @@
+$menu-fade: 0.12s;
+// Shade behind the open menu: solid past the links and one-line page titles, then a short fade.
+$menu-shade-solid: 215px;
+$menu-shade-tail: 40px;
+// Lines the menu text up with the hamburger's bars: 12px of button padding + 4px inside the icon,
+// less the 3px of letter-spacing and font spacing after the last letter.
+$menu-link-inset: 13px;
+// Mobile filter bar's distance from the bottom: 44px, or more to clear the iPhone home indicator.
+$filter-bar-bottom: max(44px, calc(24px + env(safe-area-inset-bottom)));
+$filter-bar-height: 47px;
+$hamburger-white: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(255,255,255,1)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+
 .navigation{
   padding: 25px 90px;
   transition: .3s ease;
@@ -8,8 +20,8 @@
     top: 0;
     left: 0;
     right: 0;
-    height: 300px;
-    background: linear-gradient(to bottom, rgba($black, 0.92) 0%, transparent 100%);
+    height: $menu-shade-solid + $menu-shade-tail;
+    background: linear-gradient(to bottom, $black $menu-shade-solid, rgba($black, 0) 100%);
     z-index: -1;
     pointer-events: none;
     opacity: 0;
@@ -18,16 +30,10 @@
 
   @include desktop {
     &::before {
-      transition: opacity 0.35s ease;
+      transition: opacity $menu-fade ease;
     }
     &.nav-menu-open::before {
       opacity: 1;
-    }
-  }
-
-  @include mobile {
-    &::before {
-      transition: opacity 0.15s ease;
     }
   }
 
@@ -97,16 +103,32 @@
 .navbar-toggler {
   border: none !important;
   box-shadow: none !important;
+  touch-action: manipulation; // no waiting for a possible double-tap zoom
 }
 
-@include mobile {
+// The menu fades in all at once, replacing Bootstrap's slide, which revealed one link after another.
+@include desktop {
   .navbar-collapse.collapsing {
-    transition-duration: 0.15s;
+    height: auto !important; // Bootstrap sets an inline height
+    transition: none; // also lets Bootstrap finish immediately, so quick taps register
+    opacity: 0; // otherwise the links flash for a frame before fading in
+  }
+
+  .navbar-collapse.show {
+    animation: menu-fade-in $menu-fade ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
   }
 }
 
+@keyframes menu-fade-in {
+  from { opacity: 0; }
+}
+
 .navbar-dark .navbar-toggler-icon {
-  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(255,255,255,1)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+  background-image: $hamburger-white;
 }
 
 .navigation.nav-bg .navbar-dark .navbar-toggler-icon,
@@ -134,13 +156,24 @@
 
   @include mobile {
     position: fixed;
-    bottom: 0;
+    bottom: $filter-bar-bottom;
     left: 0;
     right: 0;
     z-index: 1000;
     margin: 0;
-    padding: 10px 16px;
-    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    padding: 0 16px;
+    pointer-events: none; // only the pill takes taps, not the space around it
+
+    .filter-pill-wrapper {
+      pointer-events: auto;
+    }
+  }
+}
+
+// Room to scroll the copyright above the filter bar
+@include mobile {
+  #portfolio ~ .footer-section {
+    padding-bottom: calc(#{$filter-bar-bottom} + #{$filter-bar-height});
   }
 }
 
@@ -156,6 +189,16 @@
 
   @include desktop {
     display: none;
+  }
+
+  .filter-btn {
+    white-space: nowrap;
+
+    // Just above the mobile breakpoint, "Show All" would overlap the Portfolio link
+    @media (min-width: 992px) and (max-width: 1060px) {
+      padding-left: 13px;
+      padding-right: 13px;
+    }
   }
 }
 
@@ -212,8 +255,12 @@
     }
 
     &:hover {
-      background: rgba($white, 0.2);
       text-decoration: none;
+    }
+
+    // Only with a real pointer, so tapping an arrow doesn't leave the filter under it highlighted
+    @media (hover: hover) {
+      &:hover { background: rgba($white, 0.2); }
     }
 
     &.active {
@@ -257,8 +304,8 @@
 
   @include desktop {
     display: block;
-    text-align: center;
-    margin: 8px 0 4px;
+    text-align: right;
+    padding: 10px $menu-link-inset 10px 0; // padding rather than margin, so it's all tappable
     font-size: 1.1rem;
   }
 }
@@ -287,6 +334,22 @@
 .navigation.nav-bg .nav-about-btn {
   color: $text-color-dark;
   &:hover { color: rgba($text-color-dark, 0.5); }
+}
+
+// Light pages: white links and hamburger while the menu's dark shade is behind them
+@include desktop {
+  .navigation.nav-light-page.nav-menu-open:not(.nav-bg) {
+    .nav-portfolio-btn,
+    .nav-about-btn {
+      color: $white;
+      transition: none; // otherwise they start out dark on the dark shade
+      &:hover { color: rgba($white, 0.6); }
+    }
+
+    .navbar-dark .navbar-toggler-icon {
+      background-image: $hamburger-white;
+    }
+  }
 }
 
 .filter-pill-wrapper {
@@ -353,7 +416,9 @@
   .filter-btn {
     color: $white;
 
-    &:hover { background: rgba($white, 0.2); }
+    @media (hover: hover) {
+      &:hover { background: rgba($white, 0.2); }
+    }
 
     &.active {
       background: $white;

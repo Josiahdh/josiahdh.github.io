@@ -209,19 +209,71 @@
           scrollToPortfolio("smooth");
         }
 
-        var pillContainer = btn.closest(".portfolio-nav-filters");
-        if (pillContainer) {
-          var btnLeft = btn.offsetLeft;
-          var btnRight = btnLeft + btn.offsetWidth;
-          var scrollLeft = pillContainer.scrollLeft;
-          var visible = pillContainer.clientWidth;
-          if (btnLeft < scrollLeft) {
-            pillContainer.scrollTo({ left: btnLeft - 8, behavior: "instant" });
-          } else if (btnRight > scrollLeft + visible) {
-            pillContainer.scrollTo({ left: btnRight - visible + 8, behavior: "instant" });
-          }
-        }
+        revealFilter(btn, pillScrollBehavior());
       });
+    });
+
+    function pillScrollBehavior() {
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    }
+
+    // All scrolling of the bar goes through here. iPhones don't stop a smooth scroll at the ends
+    // of the content, so an out-of-range position would leave empty space in the bar.
+    function scrollPills(pills, left, behavior) {
+      var end = pills.scrollWidth - pills.clientWidth;
+      pills.scrollTo({ left: Math.max(0, Math.min(left, end)), behavior: behavior });
+    }
+
+    // Scroll the bar just far enough that the filter is clear of the edge fades
+    function revealFilter(btn, behavior) {
+      var pills = btn.closest(".portfolio-nav-filters");
+      var fade = document.querySelector("#section-filters .filter-fade");
+      if (!pills || !fade || pills.scrollWidth <= pills.clientWidth) return;
+      var fadeWidth = fade.offsetWidth;
+      var left = btn.offsetLeft;
+      var right = left + btn.offsetWidth;
+      if (left < pills.scrollLeft + fadeWidth) {
+        scrollPills(pills, left - fadeWidth, behavior);
+      } else if (right > pills.scrollLeft + pills.clientWidth - fadeWidth) {
+        scrollPills(pills, right - pills.clientWidth + fadeWidth, behavior);
+      }
+    }
+
+    // For filters that come from the address (a link like /#design, or the back button)
+    function revealActiveFilter(behavior) {
+      var active = document.querySelectorAll("#section-filters .filter-btn.active");
+      if (active.length) revealFilter(active[active.length - 1], behavior);
+    }
+
+    // Tapping an arrow scrolls the bar instead of toggling the filter underneath it.
+    // The arrows ignore pointer events so that swipes starting on them still scroll the bar.
+    var arrowTapWidth = 28;
+    // Includes an arrow that's fading out, so a quick second tap doesn't land on the filter below
+    function canSeeArrow(arrow) {
+      return arrow.classList.contains("visible") || parseFloat(getComputedStyle(arrow).opacity) > 0;
+    }
+    document.querySelectorAll(".filter-pill-wrapper").forEach(function (wrapper) {
+      wrapper.addEventListener("click", function (e) {
+        if (!e.detail) return; // keyboard
+        var rect = wrapper.getBoundingClientRect();
+        var direction = 0;
+        if (e.clientX > rect.right - arrowTapWidth && canSeeArrow(wrapper.querySelector(".filter-fade-right"))) {
+          direction = 1;
+        } else if (e.clientX < rect.left + arrowTapWidth && canSeeArrow(wrapper.querySelector(".filter-fade-left"))) {
+          direction = -1;
+        }
+        if (!direction) return;
+        e.preventDefault();
+        e.stopPropagation();
+        var pills = wrapper.querySelector(".portfolio-nav-filters");
+        var target = pills.scrollLeft + direction * pills.clientWidth * 0.6;
+        var end = pills.scrollWidth - pills.clientWidth;
+        var fadeWidth = wrapper.querySelector(".filter-fade").offsetWidth;
+        // Finish the trip rather than stopping a few pixels short with the arrow still showing
+        if (direction > 0 && target > end - fadeWidth) target = end;
+        if (direction < 0 && target < fadeWidth) target = 0;
+        scrollPills(pills, target, pillScrollBehavior());
+      }, true);
     });
 
 
@@ -279,10 +331,13 @@
     }
 
     applyFilters(currentFilters);
+    // Button widths aren't final until the fonts load
+    document.fonts.ready.then(function () { revealActiveFilter("instant"); });
 
     window.addEventListener("hashchange", function () {
       currentFilters = getFiltersFromHash();
       applyFilters(currentFilters);
+      revealActiveFilter(pillScrollBehavior());
     });
 
 

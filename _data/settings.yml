@@ -6,7 +6,6 @@ title: Josiah Herfurth
 logo: assets/images/logo.png
 logo-white: assets/images/logo-white.png
 author: Josiah Herfurth
-description: Creator of Spaces, Stories, & Games for People.
 email: josiahherfurth@gmail.com
 phone: +1 (480) 431-5565
 copyright: Copyright &copy; 2022-2026 Josiah Herfurth
@@ -19,6 +18,8 @@ google-analytics: G-H8LKPKEECW
 #-------------------------------
 # Hero Section
 
+# The title and subtitle also appear on /bio, and joined by a comma they are
+# the site's description in search results and link previews.
 hero:
   hero-title: Hi, I'm Josiah Herfurth
   hero-subtitle: a storyteller building worlds in film, games, and spaces.

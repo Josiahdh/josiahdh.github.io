@@ -1,6 +1,6 @@
 ---
 layout: project
-title: How Did We Get Here? The Impact Architectural Postmodernism
+title: How Did We Get Here? The Impact of Architectural Postmodernism
 role: Director, Cinematographer, Actor, & Editor
 tools: [Non-Fiction Filmmaking, Editing, Composing, Color Grading]
 year: 2024

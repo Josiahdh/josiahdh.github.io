@@ -1,0 +1,22 @@
+---
+---
+{%- comment -%} Forwards an old address. Set permalink and redirect_to in the page's front matter. {%- endcomment -%}
+{%- assign target = page.redirect_to | relative_url -%}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redirecting&hellip;</title>
+  <link rel="canonical" href="{{ page.redirect_to | absolute_url }}">
+  <!-- The script keeps any ?query and #hash. The meta tag covers visitors without JavaScript. -->
+  <script>location.replace({{ target | jsonify }} + location.search + location.hash);</script>
+  <meta http-equiv="refresh" content="0; url={{ target }}">
+</head>
+
+<body>
+  <a href="{{ target }}">This page has moved. Continue to the new address.</a>
+</body>
+
+</html>

@@ -66,8 +66,8 @@ a {
   object-position: 50% 15%;
 }
 
-// Matches the portfolio card text (.hover-title and .hover-role), with a larger
-// name and the tagline in Joan, like the homepage hero.
+// Sized like the portfolio card text (.hover-title and .hover-role) with a larger
+// heading. The white tagline in Joan is like the homepage hero.
 .bio-intro {
   position: absolute;
   right: 16px;
@@ -85,16 +85,15 @@ a {
 
   p {
     margin: 4px 0 0;
-    color: rgba($white, .8);
     font-family: $secondary-font;
     font-size: 18px;
     font-weight: 400; // Joan only comes in regular
     line-height: 1.2;
-    text-wrap: balance;
 
-    // The homepage tagline starts lowercase because it continues a sentence.
-    &::first-letter {
-      text-transform: uppercase;
+    // Where it can't fit on one line, break after "film," like the homepage on phones.
+    // At full width it would leave "spaces." alone on the second line.
+    @media (max-width: 439px) {
+      max-width: 17em;
     }
   }
 }

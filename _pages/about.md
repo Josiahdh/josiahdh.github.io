@@ -1,6 +1,7 @@
 ---
 layout: about
 title: About Me
+permalink: /about/
 author: Josiah Herfurth
 banner_image: assets/images/daydreamer/daydreamer-door-cropped.jpg
 image: assets/images/about/sca-headshot.jpg

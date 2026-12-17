@@ -2,7 +2,7 @@
 layout: compress
 ---
 {% assign bio = site.data.bio %}
-{% assign tagline = site.data.settings.hero.hero-subtitle %}
+{% assign hero = site.data.settings.hero %}
 <!DOCTYPE html>
 <html lang="en">
 
@@ -10,13 +10,13 @@ layout: compress
   <meta charset="utf-8">
   <title>{{ page.title }}</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="{{ site.data.settings.title }}, {{ tagline }}">
+  <meta name="description" content="{% include site-description.html %}">
   <meta name="theme-color" content="#222222">
   <link rel="canonical" href="{{ page.url | absolute_url }}">
 
   <meta property="og:type" content="profile">
   <meta property="og:title" content="{{ page.title }}">
-  <meta property="og:description" content="{{ site.data.settings.title }}, {{ tagline }}">
+  <meta property="og:description" content="{% include site-description.html %}">
   <meta property="og:url" content="{{ page.url | absolute_url }}">
   <meta property="og:image" content="{{ '/assets/images/bio/headshot.jpg' | absolute_url }}">
 
@@ -40,8 +40,8 @@ layout: compress
         <img class="bio-portrait" src="{{ '/assets/images/bio/headshot.jpg' | relative_url }}" alt="" width="1200" height="1100" fetchpriority="high">
       </picture>
       <div class="bio-intro">
-        <h1>{{ site.data.settings.title }}</h1>
-        <p>{{ tagline }}</p>
+        <h1>{{ hero.hero-title }}</h1>
+        <p>{{ hero.hero-subtitle }}</p>
       </div>
     </header>
 

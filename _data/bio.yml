@@ -3,7 +3,7 @@
 # Thumbnails live in each project's image folder as <name>-bio.jpg and display at 4:3
 # (about 360x270 is plenty).
 # Links can be a page on this site (/chair-01/) or a full URL.
-# The tagline is the homepage one: hero-subtitle in _data/settings.yml.
+# The heading, tagline and link preview text all come from the homepage hero in _data/settings.yml.
 
 social:
   - { name: "Instagram", icon: "ti-instagram", link: "https://www.instagram.com/josiah_the_furth" }
